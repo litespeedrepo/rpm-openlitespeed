@@ -103,6 +103,7 @@ chmod 0755 %{buildroot}/etc/init.d/lsws
 chmod u+w %{buildroot}/usr/local/lsws/admin/misc/lsws.rc.gentoo
 sed "s:%LSWS_CTRL%:/usr/local/lsws/bin/lswsctrl:" openlitespeed/admin/misc/lsws.rc.gentoo.in > %{buildroot}/usr/local/lsws/admin/misc/lsws.rc.gentoo
 sed -i -e 's:fcgi-bin/lsphp:$SERVER_ROOT/lsphp83/bin/lsphp:g' %{buildroot}/usr/local/lsws/conf/httpd_config.conf
+sed -i -e 's|%{buildroot}/usr/local/lsws|/usr/local/lsws|g' %{buildroot}/usr/local/lsws/conf/httpd_config.conf
 chmod u+w %{buildroot}/usr/local/lsws/lsns/bin/unmount_ns
 chmod u+w %{buildroot}/usr/local/lsws/lsns/bin/cmd_ns
 chmod u+w %{buildroot}/usr/local/lsws/lsns/bin/lshostexec
