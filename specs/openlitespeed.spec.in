@@ -88,6 +88,8 @@ sed -i -e 's|s:%LSWS_CTRL%:$LSWS_HOME/bin/lswsctrl:|s:%LSWS_CTRL%:/usr/local/lsw
 #touch %{buildroot}/usr/local/lsws/admin/conf/htpasswd	
 ./openlitespeed/install.sh %{buildroot}/usr/local/lsws
 rm -f %{buildroot}/usr/local/lsws/adminpasswd %{buildroot}/usr/local/lsws/admin/conf/htpasswd
+# tmp/ocspcache is created by the post-install script and the server, not shipped
+rm -rf %{buildroot}/usr/local/lsws/tmp/ocspcache
 
 %ifnarch aarch64
 %endif
@@ -194,6 +196,10 @@ chown "$CONF_OWN" "$LSWS_HOME/admin/conf/htpasswd" >/dev/null 2>&1
 chmod 0600 "$LSWS_HOME/admin/conf/htpasswd" >/dev/null 2>&1
 chown "nobody:nobody" "$LSWS_HOME/tmp" >/dev/null 2>&1
 chmod 0700 "$LSWS_HOME/tmp" >/dev/null 2>&1
+# The server sets the owner and mode of an existing tmp/ocspcache at start.
+if mkdir -m 0700 "$LSWS_HOME/tmp/ocspcache" >/dev/null 2>&1 ; then
+  chown -h "$DIR_OWN" "$LSWS_HOME/tmp/ocspcache" >/dev/null 2>&1
+fi
 chmod 0755 "$LSWS_HOME/autoupdate" >/dev/null 2>&1
 chown "$LOGDIR_OWN" "$LSWS_HOME/logs" "$LSWS_HOME/admin/logs" >/dev/null 2>&1
 chmod 0750 "$LSWS_HOME/logs" "$LSWS_HOME/admin/logs" >/dev/null 2>&1 
