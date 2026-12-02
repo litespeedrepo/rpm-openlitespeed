@@ -115,6 +115,10 @@ echo 'RPM' > %{buildroot}/usr/local/lsws/PLAT
 getent group lsadm > /dev/null || groupadd -r lsadm
 lsadm_gid=`grep ^lsadm: /etc/group | awk -F : '{ print $3; }'` >/dev/null 2>&1
 getent passwd lsadm > /dev/null || useradd -g $lsadm_gid -d / -r -s /sbin/nologin -c "lsadm" lsadm >/dev/null 2>&1
+if ! getent passwd lsadm > /dev/null ; then
+  echo "[ERROR] Cannot create user lsadm, which owns the OpenLiteSpeed configuration." >&2
+  exit 1
+fi
 usermod -G lsadm,nobody lsadm >/dev/null 2>&1
 exit 0
 
@@ -157,9 +161,11 @@ WS_GROUP=$OLD_GROUP
 DIR_OWN=$WS_USER:$WS_GROUP
 CONF_OWN=$WS_USER:$WS_GROUP
 LOGDIR_OWN="root:$WS_GROUP"
-grep "^lsadm:" /etc/passwd 1>/dev/null 2>&1
-if [ $? -eq 0 ]; then
+if getent passwd lsadm > /dev/null ; then
   CONF_OWN="lsadm:lsadm"
+else
+  echo "[ERROR] User lsadm, which owns the OpenLiteSpeed configuration, does not exist." >&2
+  exit 1
 fi
 SDIR_OWN="root:root"
 chown $SDIR_OWN $LSWS_HOME >/dev/null 2>&1
