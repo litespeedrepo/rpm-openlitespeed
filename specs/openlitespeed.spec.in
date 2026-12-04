@@ -185,6 +185,12 @@ fi
 chown "$CONF_OWN" -R $LSWS_HOME/admin/conf >/dev/null 2>&1
 chown "$CONF_OWN" -R $LSWS_HOME/admin/tmp >/dev/null 2>&1
 chgrp $WS_GROUP $LSWS_HOME/admin/cgid >/dev/null 2>&1
+# lscgid reads admin/cgid/conf/root_exec_allow.conf only when the file and
+# its directories are owned by root and not writable by group or others.
+chown root:root $LSWS_HOME/admin/cgid/conf >/dev/null 2>&1
+chmod 0700 $LSWS_HOME/admin/cgid/conf >/dev/null 2>&1
+chown root:root $LSWS_HOME/admin/cgid/conf/root_exec_allow.conf >/dev/null 2>&1
+chmod 0600 $LSWS_HOME/admin/cgid/conf/root_exec_allow.conf >/dev/null 2>&1
 chgrp $WS_GROUP $LSWS_HOME/admin/tmp >/dev/null 2>&1
 chown  "$CONF_OWN" $LSWS_HOME/admin/tmp/sess_* 1>/dev/null 2>&1
 chown  "$DIR_OWN" $LSWS_HOME/cachedata >/dev/null 2>&1
@@ -297,6 +303,8 @@ fi
 %config(noreplace) /usr/local/lsws/fcgi-bin/*
 %config(noreplace) /usr/local/lsws/PLAT
 %config(noreplace) /usr/local/lsws/Example/html/*
+%dir %attr(0700,root,root) /usr/local/lsws/admin/cgid/conf
+%config(noreplace) %attr(0600,root,root) /usr/local/lsws/admin/cgid/conf/root_exec_allow.conf
 %dir /usr/local/lsws
 /usr/local/lsws/*
 
