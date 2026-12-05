@@ -87,6 +87,8 @@ sed -i -e 's|s:%LSWS_CTRL%:$LSWS_HOME/bin/lswsctrl:|s:%LSWS_CTRL%:/usr/local/lsw
 #touch %{buildroot}/usr/local/lsws/adminpasswd
 #touch %{buildroot}/usr/local/lsws/admin/conf/htpasswd	
 ./openlitespeed/install.sh %{buildroot}/usr/local/lsws
+# install.sh comments out workerUser when the build cannot create lswrkr; the pre-install script creates it
+sed -i -e 's/^#workerUser /workerUser /' %{buildroot}/usr/local/lsws/conf/httpd_config.conf
 rm -f %{buildroot}/usr/local/lsws/adminpasswd %{buildroot}/usr/local/lsws/admin/conf/htpasswd
 # tmp/ocspcache is created by the post-install script and the server, not shipped
 rm -rf %{buildroot}/usr/local/lsws/tmp/ocspcache
@@ -122,6 +124,12 @@ if ! getent passwd lsadm > /dev/null ; then
   exit 1
 fi
 usermod -G lsadm,nobody lsadm >/dev/null 2>&1
+# Dedicated account for "workerUser lswrkr"; workers keep the groups of "user".
+getent group lswrkr > /dev/null || groupadd -r lswrkr >/dev/null 2>&1
+getent passwd lswrkr > /dev/null || useradd -g lswrkr -d / -r -M -s /sbin/nologin -c "lswrkr" lswrkr >/dev/null 2>&1
+if ! getent passwd lswrkr > /dev/null ; then
+  echo "[WARNING] Cannot create user lswrkr; workers will run as the server user." >&2
+fi
 exit 0
 
 %post
@@ -168,6 +176,10 @@ if getent passwd lsadm > /dev/null ; then
 else
   echo "[ERROR] User lsadm, which owns the OpenLiteSpeed configuration, does not exist." >&2
   exit 1
+fi
+# An unknown workerUser stops the server from starting.
+if ! getent passwd lswrkr > /dev/null ; then
+  sed -i -e 's/^\(workerUser[[:space:]]\+lswrkr\)/#\1/' $LSWS_HOME/conf/httpd_config.conf >/dev/null 2>&1
 fi
 SDIR_OWN="root:root"
 chown $SDIR_OWN $LSWS_HOME >/dev/null 2>&1
