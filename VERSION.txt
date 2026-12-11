@@ -1,1 +1,1 @@
-openlitespeed=1.9.5
+openlitespeed=1.9.6
